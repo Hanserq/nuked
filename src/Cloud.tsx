@@ -1,12 +1,5 @@
 import { initializeApp } from "firebase/app";
-import {
-  getAuth,
-  GoogleAuthProvider,
-  onAuthStateChanged,
-  signInWithPopup,
-  signOut,
-  type User,
-} from "firebase/auth";
+import { getAuth, onAuthStateChanged, signOut, type User } from "firebase/auth";
 import {
   getFirestore,
   doc,
@@ -16,13 +9,21 @@ import {
 } from "firebase/firestore/lite";
 import { useState, useEffect, type ReactNode } from "react";
 import { Discovery } from "./Discovery";
+import { SignIn } from "./SignIn";
 const config = import.meta.env.VITE_FIREBASE_CONFIG;
-const app = config ? initializeApp(JSON.parse(config)) : null;
+// Opt-in until Google accepts this origin as a redirect URI. Keep popup login on the original helper.
+const redirect =
+  location.origin === "https://nuked-sepia.vercel.app" &&
+  new URLSearchParams(location.search).get("signin") === "redirect";
+const app = config
+  ? initializeApp({
+      ...JSON.parse(config),
+      ...(redirect ? { authDomain: location.hostname } : {}),
+    })
+  : null;
 const auth = app ? getAuth(app) : null;
 export function Cloud({ children }: { children: ReactNode }) {
-  const [user, set] = useState<User | null>(null),
-    [error, warn] = useState(""),
-    [busy, wait] = useState(false);
+  const [user, set] = useState<User | null>(null);
   useEffect(() => {
     if (auth) return onAuthStateChanged(auth, set);
   }, []);
@@ -35,37 +36,7 @@ export function Cloud({ children }: { children: ReactNode }) {
   if (!user)
     return (
       <>
-        <section className="access">
-          <h2>Find your public profiles</h2>
-          <p>Sign in to search by name or username. No file upload needed.</p>
-          <button
-            className="primary"
-            disabled={busy}
-            onClick={async () => {
-              wait(true);
-              warn("");
-              try {
-                await signInWithPopup(auth, new GoogleAuthProvider());
-              } catch (e) {
-                const code = (e as { code?: string }).code;
-                warn(
-                  code === "auth/popup-closed-by-user"
-                    ? "Sign-in cancelled."
-                    : code === "auth/unauthorized-domain"
-                      ? "This site needs to be added to Firebase authorized domains."
-                      : code === "auth/operation-not-allowed"
-                        ? "Enable Google in Firebase Authentication."
-                        : "Sign-in unavailable. Allow pop-ups and try again.",
-                );
-              } finally {
-                wait(false);
-              }
-            }}
-          >
-            Continue with Google
-          </button>
-          <div role="status">{error}</div>
-        </section>
+        <SignIn auth={auth} redirect={redirect} />
         {import.meta.env.VITE_HOSTED !== "true" && children}
       </>
     );
