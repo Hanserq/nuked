@@ -639,18 +639,69 @@ summary {
 .access article > div {
   min-width: 0;
 }
-.discovery {margin:20px 0;padding:clamp(14px,3vw,32px);background:white;border-radius:16px}
-.discovery h2 {font-size:clamp(24px,4vw,40px);letter-spacing:-.05em;margin:10px 0 20px}
-.discovery input[name] {min-width:0;border:1px solid #cbc7db;border-radius:14px;padding:17px;font-size:16px}
+.discovery {margin:20px 0;padding:clamp(14px,3vw,28px);background:white;border-radius:18px;border:1px solid var(--line)}
+.discovery h2 {font-size:clamp(24px,4vw,38px);letter-spacing:-.05em;margin:10px 0 20px}
+.discovery h3 {font-size:clamp(20px,3vw,26px);letter-spacing:-.03em;margin:12px 0 10px}
+.discovery h4 {font-size:18px;margin:0}
 .discovery label {font-size:14px}
 .discovery details {margin-top:16px;border-top:1px solid #edeaf6;padding-top:14px}
-.discovery article {padding:12px 0;border-bottom:1px solid #edeaf6}
-.discovery article a {color:#5233c2;font-weight:650}
-.discovery article p {color:#514f61}
-.discovery fieldset{border:0;margin:16px 0;padding:0;display:flex;gap:8px;flex-wrap:wrap}
-.discovery legend{font-size:14px;font-weight:650;margin-bottom:8px}
-.discovery fieldset label{padding:9px 12px;background:#f5f4fb;border-radius:12px;cursor:pointer}
+.discovery fieldset{border:0;margin:18px 0;padding:0;display:flex;gap:8px;flex-wrap:wrap}
+.discovery legend{font-size:14px;font-weight:650;margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%}
+.discovery fieldset label{padding:9px 12px;background:#f5f4fb;border:1px solid #e7e4f4;border-radius:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .discovery input[type=checkbox]{accent-color:#583cef}
 .discovery details label{display:grid;margin:12px 0;gap:5px}
 .discovery details input,.discovery select{border:1px solid #deddeb;border-radius:9px;padding:10px;font-size:16px}
 .discovery form .primary{margin-top:12px}
+.searchBox{display:flex;align-items:center;gap:10px;border:1px solid #cbc7db;border-radius:14px;padding:4px 14px;background:#fcfbfe}
+.searchBox:focus-within{border-color:var(--purple);box-shadow:0 0 0 3px #eeeaff}
+.searchBox svg{color:#6f6b82;flex-shrink:0}
+.searchBox input{flex:1;min-width:0;border:0;background:transparent;padding:12px 4px;font-size:16px;outline:none}
+.fieldNote{width:100%;margin:0 0 6px;font-size:13px;color:#5b5965;line-height:1.45}
+.pill{display:inline-flex;align-items:center;font-size:12px;font-weight:650;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:#eeeaff;color:#4622cb}
+.pill.muted{background:#f2f1f5;color:#555361}
+.pill.warn{background:#fdecec;color:#9e2222}
+.mutedText{color:#666375;font-size:13px}
+.alertBanner,.rateNote{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;font-size:13px;margin:12px 0}
+.alertBanner{background:#fdecec;color:#9e2222}
+.rateNote{background:#fff8e6;color:#7a5400}
+.historyList{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.resultsView{margin-top:8px}
+.statsRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.statCard{background:#f8f7fb;border:1px solid #eceaf4;border-radius:14px;padding:12px 14px;display:grid;gap:2px}
+.statCard strong{font-size:22px;line-height:1.1;color:#191825}
+.statCard span{font-size:12px;color:#625f71;font-weight:500}
+.identityNote{font-size:13px;color:#5b5965;background:#f8f7f3;border-radius:10px;padding:9px 12px;margin:0 0 14px}
+.filterPills{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.filterPills button{min-height:36px;padding:6px 12px;border-radius:999px;font-size:13px}
+.siteSection{margin-top:20px;padding-top:16px;border-top:1px solid #eceaf4}
+.siteHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.emptyNote{font-size:14px;color:#5b5965;padding:12px 0;margin:0}
+.profileGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.profileCard{border:1px solid #e4e1ef;border-radius:16px;padding:14px;background:#fcfcfe;display:flex;flex-direction:column;gap:10px;min-width:0}
+.profileTop{display:flex;align-items:center;gap:12px;min-width:0}
+.avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid #e4e1ef;background:#f2f1f5}
+.avatar.fallback{display:grid;place-items:center;font-weight:750;font-size:18px;color:#4622cb;background:#eeeaff}
+.profileId{min-width:0;display:grid;gap:2px}
+.profileNameRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.profileNameRow strong{font-size:16px;color:#191825;overflow-wrap:anywhere}
+.profileHandle{font-size:13px;color:#625f71;overflow-wrap:anywhere}
+.profileBio{margin:0;font-size:13.5px;line-height:1.45;color:#3d3b49;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.profileMeta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:#4d4a5c}
+.profileMeta span{display:inline-flex;align-items:center;gap:5px}
+.matchTags{display:flex;flex-wrap:wrap;gap:6px}
+.cardActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}
+.cardActions button{min-height:38px;padding:7px 12px;font-size:13px}
+.btnLink{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 13px;border-radius:11px;background:var(--purple);color:white!important;font-size:13px;font-weight:600;text-decoration:none!important}
+.btnLink:hover{background:#4524c7}
+.guidanceBox{margin:2px 0 0;padding:10px 12px;border-radius:10px;background:#eeeaff;font-size:13px;color:#2e2260;line-height:1.45}
+.manualGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.manualCard{border:1px solid #e4e1ef;border-radius:14px;padding:13px;background:#faf9fd;display:flex;flex-direction:column;gap:9px;min-width:0}
+.manualHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.queryPreview{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;padding:7px 9px;border-radius:8px;background:white;border:1px solid #e6e3f0;color:#3d3b49;overflow-wrap:anywhere}
+@media (max-width:700px){
+  .profileGrid,.manualGrid{grid-template-columns:1fr}
+  .statsRow{gap:6px}
+  .statCard{padding:10px}
+  .statCard strong{font-size:19px}
+}

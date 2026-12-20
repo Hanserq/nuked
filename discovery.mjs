@@ -39,6 +39,84 @@ export function options(data) {
     hint: hint.trim().replace(/ +/g, ""),
   };
 }
+
+const profileCache = new Map();
+const CACHE_TTL = 10 * 60 * 1000;
+const CACHE_MAX = 200;
+
+function cleanText(value, max) {
+  if (typeof value !== "string") return "";
+  return value.trim().replace(/\s+/gu, " ").slice(0, max);
+}
+
+function safeImageUrl(value, prefix) {
+  if (typeof value !== "string" || value.length > 500) return "";
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== "https:") return "";
+    return parsed.href.startsWith(prefix) ? parsed.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function countOrNull(value) {
+  return Number.isInteger(value) && value >= 0 && value <= 100000000
+    ? value
+    : null;
+}
+
+async function fetchGitHubProfile(handle, request) {
+  const key = handle.toLowerCase();
+  if (request === fetch) {
+    const hit = profileCache.get(key);
+    if (hit && Date.now() - hit.at < CACHE_TTL) return { detail: hit.detail };
+  }
+  try {
+    const res = await request(
+      "https://api.github.com/users/" + encodeURIComponent(handle),
+      {
+        redirect: "error",
+        signal: AbortSignal.timeout(3500),
+        headers: {
+          "User-Agent": "Nuked-profile-review",
+          Accept: "application/vnd.github+json",
+        },
+      },
+    );
+    if (res.status === 403 || res.status === 429) return { limited: true };
+    if (!res.ok) return { detail: null };
+    const d = await res.json();
+    const detail = {
+      name: cleanText(d.name, 100),
+      bio: cleanText(d.bio, 180),
+      location: cleanText(d.location, 80),
+      company: cleanText(d.company, 80),
+      joined:
+        typeof d.created_at === "string" && /^\d{4}-\d{2}-\d{2}/.test(d.created_at)
+          ? d.created_at.slice(0, 4)
+          : "",
+      avatar: safeImageUrl(d.avatar_url, "https://avatars.githubusercontent.com/"),
+      accountType: d.type === "Organization" ? "org" : "user",
+      enriched: true,
+    };
+    const repos = countOrNull(d.public_repos);
+    const followers = countOrNull(d.followers);
+    if (repos !== null) detail.repos = repos;
+    if (followers !== null) detail.followers = followers;
+    if (request === fetch) {
+      if (profileCache.size >= CACHE_MAX) {
+        const oldest = profileCache.keys().next().value;
+        profileCache.delete(oldest);
+      }
+      profileCache.set(key, { at: Date.now(), detail });
+    }
+    return { detail };
+  } catch {
+    return { detail: null };
+  }
+}
+
 export async function discover(
   q,
   request = fetch,
@@ -76,7 +154,8 @@ export async function discover(
           const body = await res.json(),
             git = site === "GitHub";
           const rows = git ? body.items : body.actors;
-          const profiles = rows.slice(0, 8).flatMap((row) => {
+          if (!Array.isArray(rows)) throw Error();
+          let profiles = rows.slice(0, 8).flatMap((row) => {
             const handle = git ? row.login : row.handle;
             if (
               typeof handle !== "string" ||
@@ -87,16 +166,37 @@ export async function discover(
               handle.includes("..")
             )
               return [];
+            if (git) {
+              return [
+                {
+                  handle,
+                  name: "",
+                  url: "https://github.com/" + handle,
+                  avatar: safeImageUrl(
+                    row.avatar_url,
+                    "https://avatars.githubusercontent.com/",
+                  ),
+                  accountType: row.type === "Organization" ? "org" : "user",
+                  bio: "",
+                  location: "",
+                  company: "",
+                  joined: "",
+                  enriched: false,
+                },
+              ];
+            }
             return [
               {
                 handle,
-                name:
-                  !git && typeof row.displayName === "string"
-                    ? row.displayName.slice(0, 100)
-                    : "",
-                url:
-                  (git ? "https://github.com/" : "https://bsky.app/profile/") +
-                  handle,
+                name: cleanText(row.displayName, 100),
+                url: "https://bsky.app/profile/" + handle,
+                avatar: safeImageUrl(row.avatar, "https://cdn.bsky.app/"),
+                bio: cleanText(row.description, 180),
+                location: "",
+                company: "",
+                joined: "",
+                accountType: "user",
+                enriched: true,
               },
             ];
           });
@@ -106,12 +206,32 @@ export async function discover(
                 Number(b.handle.toLowerCase().includes(hint.toLowerCase())) -
                 Number(a.handle.toLowerCase().includes(hint.toLowerCase())),
             );
+          let detailsLimited = false;
+          if (git && profiles.length) {
+            const enriched = await Promise.all(
+              profiles.map(async (profile) => {
+                const { detail, limited } = await fetchGitHubProfile(
+                  profile.handle,
+                  request,
+                );
+                if (limited) detailsLimited = true;
+                if (!detail) return profile;
+                return {
+                  ...profile,
+                  ...detail,
+                  avatar: detail.avatar || profile.avatar,
+                };
+              }),
+            );
+            profiles = enriched;
+          }
           return {
             hint,
             year: git ? year : "",
             kind: git ? kind : "",
             site,
             profiles,
+            detailsLimited,
             status:
               body.incomplete_results || rows.length !== profiles.length
                 ? "partial"
@@ -124,22 +244,23 @@ export async function discover(
       .concat(
         sites
           .filter((site) => Object.hasOwn(platforms, site))
-          .map((site) =>
-            Promise.resolve({
+          .map((site) => {
+            const searchQuery =
+              "site:" +
+              platforms[site] +
+              " " +
+              (q.includes(" ") ? '"' + q + '"' : q) +
+              (hint ? " " + hint : "");
+            return Promise.resolve({
               site,
               status: "manual",
               profiles: [],
+              query: searchQuery,
               link:
                 "https://www.google.com/search?q=" +
-                encodeURIComponent(
-                  "site:" +
-                    platforms[site] +
-                    " " +
-                    q +
-                    (hint ? " " + hint : ""),
-                ),
-            }),
-          ),
+                encodeURIComponent(searchQuery),
+            });
+          }),
       ),
   );
 }
