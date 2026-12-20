@@ -13,7 +13,7 @@ export const platforms = {
 };
 export function options(data) {
   const allowed = ["GitHub", "Bluesky", ...Object.keys(platforms)];
-  const { sites, year, kind, hint } = data;
+  const { sites, year = "", kind = "", hint = "" } = data;
   if (
     !Array.isArray(sites) ||
     !sites.length ||
@@ -29,10 +29,15 @@ export function options(data) {
   if (
     !["", "user", "org"].includes(kind) ||
     typeof hint !== "string" ||
-    !/^([a-z0-9]{0,15})$/i.test(hint)
+    !/^([\p{L}\p{M}\p{N} ._-]{0,50})$/u.test(hint)
   )
     return null;
-  return { sites: [...new Set(sites)], year, kind, hint };
+  return {
+    sites: [...new Set(sites)],
+    year,
+    kind,
+    hint: hint.trim().replace(/ +/g, ""),
+  };
 }
 export async function discover(
   q,

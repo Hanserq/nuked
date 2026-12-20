@@ -52,16 +52,29 @@ export function Cloud({ children }: { children: ReactNode }) {
       return { history: (await getDoc(ref)).data()?.history ?? [] };
     }
     if (path !== "discover") throw Error();
-    const res = await fetch("/api/cloud", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + (await user.getIdToken()),
-      },
-      body: JSON.stringify(data),
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!res.ok) throw Error();
+    const run = async (refresh = false) =>
+      fetch("/api/cloud", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + (await user.getIdToken(refresh)),
+        },
+        body: JSON.stringify(data),
+        signal: AbortSignal.timeout(15000),
+      });
+    let res = await run();
+    if (res.status === 401 && auth.currentUser?.uid === user.uid)
+      res = await run(true);
+    if (!res.ok) {
+      const field =
+        res.status === 400
+          ? (await res.json().catch(() => ({}))).field
+          : undefined;
+      throw Object.assign(new Error("Search unavailable"), {
+        status: res.status,
+        field,
+      });
+    }
     const entry = await res.json();
     if (
       data.save &&

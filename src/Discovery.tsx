@@ -62,9 +62,20 @@ export function Discovery({
         warn("Results loaded, but Firebase could not save this search.");
       else if (save)
         await load().catch(() => warn("Could not refresh your history."));
-    } catch {
+    } catch (e) {
+      const code = (e as { status?: number })?.status;
       warn(
-        "Search failed. Check the name and wait a few seconds before retrying.",
+        code === 401 || code === 403
+          ? "Your sign-in could not be verified. Sign out and sign back in."
+          : code === 429
+            ? "Too many searches. Wait a few seconds and retry."
+            : code === 400
+              ? (e as { field?: string }).field === "term"
+                ? "Enter a name or username using letters or numbers."
+                : "Check the optional clues, or leave them blank."
+              : code && code >= 500
+                ? "Nuked’s search service is unavailable. Your entries are still here. Try again shortly."
+                : "Could not reach search. Check your connection and try again.",
       );
     } finally {
       setBusy(false);
@@ -124,19 +135,15 @@ export function Discovery({
           <details>
             <summary>More clues (optional)</summary>
             <label>
-              Initials or digits in your username
-              <input
-                name="hint"
-                pattern="[a-zA-Z0-9]{0,15}"
-                placeholder="e.g. rk7"
-              />
+              Old username, initials or numbers
+              <input name="hint" maxLength={50} placeholder="e.g. rk7" />
             </label>
             <p>
               Matching handles appear first. Separate Google searches include
               this clue.
             </p>
             <label>
-              Year joined GitHub
+              Year joined GitHub (optional)
               <input
                 name="year"
                 type="number"
@@ -145,7 +152,7 @@ export function Discovery({
               />
             </label>
             <label>
-              GitHub account type
+              GitHub account type (optional)
               <select name="kind">
                 <option value="">Any</option>
                 <option value="user">Personal</option>

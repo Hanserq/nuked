@@ -258,7 +258,7 @@ createServer(async (req, res) => {
     }
     const data = JSON.parse(raw);
     if(path==="/api/cloud"){
-      const {cloud}=await import("./api/cloud.mjs")
+      const {cloud}=await import("./cloud-search.mjs")
       const [code,body]=await cloud(req.headers.authorization?.slice(7),data)
       return send(body,code)
     }
