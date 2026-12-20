@@ -1,0 +1,14 @@
+.env*
+private/
+*.sqlite*
+Nuked-Plan.*
+exports/
+*.key
+*.pem
+src-tauri/
+
+*.env
+*.env.*
+*serviceAccount*.json
+*firebase-adminsdk*.json
+.firebase/

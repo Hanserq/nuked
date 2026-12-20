@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+if git diff --cached --name-only --diff-filter=ACMR | grep -Ei '(^|/)([^/]*[.])env([.].*|$)|(^|/)[.]env|firebase-adminsdk|serviceaccount.*[.]json|[.](key|pem)$'; then
+ echo 'Commit blocked. Keep environment files and credentials out of Git.' >&2
+ exit 1
+fi
+if git grep --cached -IlE 'AIza[[:alnum:]_-]{30,}|GOCSPX-[[:alnum:]_-]{10,}|BEGIN ([A-Z]+ )?PRIVATE KEY|github_pat_[[:alnum:]_]{15,}|ghp_[[:alnum:]]{20,}' -- .; then
+ echo 'Commit blocked. Potential key found in staged files.' >&2
+ exit 1
+fi

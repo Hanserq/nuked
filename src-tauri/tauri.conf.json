@@ -1,0 +1,5 @@
+{
+ "productName":"Nuked","identifier":"local.nuked.demo",
+ "build":{"beforeDevCommand":"npm run dev","devUrl":"http://127.0.0.1:1420","beforeBuildCommand":"npm run build","frontendDist":"../dist"},
+ "app":{"windows":[{"title":"Nuked","width":1150,"height":780,"minWidth":780}]}
+}

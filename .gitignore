@@ -1,0 +1,29 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+.DS_Store
+*.log
+.env
+.env.*
+# Local planning documents and private data must stay outside the public tree.
+Nuked-Plan.*
+*.mbox
+*.sqlite*
+*.db
+*.zip
+*.key
+*.pem
+private/
+exports/
+
+.vercel/
+
+# Keep all environment variants out of source control
+.env*
+*.env
+*.env.*
+*.env-*
+*serviceAccount*.json
+*firebase-adminsdk*.json
+.firebase/

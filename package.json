@@ -1,0 +1,42 @@
+{
+  "name": "nuked",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 1420 --strictPort",
+    "build": "tsc --noEmit && vite build && node offline.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test tests/*.test.mjs",
+    "desktop": "tauri dev",
+    "desktop:build": "tauri build --bundles app",
+    "start": "node --env-file-if-exists=.env server.mjs"
+  },
+  "dependencies": {
+    "@simplewebauthn/browser": "^14.2.0",
+    "@simplewebauthn/server": "^14.2.1",
+    "@types/papaparse": "^5.5.3",
+    "firebase": "^13.5.1",
+    "firebase-admin": "^14.7.0",
+    "google-auth-library": "^11.4.1",
+    "idb-keyval": "^6.3.0",
+    "lucide-react": "0.511.0",
+    "oauth4webapi": "^3.8.9",
+    "papaparse": "^5.7.2",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@tauri-apps/cli": "2.13.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "5.9.3",
+    "vite": "6.4.6"
+  }
+}
