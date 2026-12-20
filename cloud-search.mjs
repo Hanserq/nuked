@@ -19,6 +19,7 @@ export async function cloud(token, data, keySet = keys, request = fetch) {
       audience: projectId,
       algorithms: ["RS256"],
       requiredClaims: ["sub", "exp", "iat", "auth_time"],
+      clockTolerance: 30,
     });
     user = payload;
   } catch (e) {
@@ -33,9 +34,9 @@ export async function cloud(token, data, keySet = keys, request = fetch) {
     user.sub.length > 128 ||
     user.aud !== projectId ||
     !Number.isFinite(user.iat) ||
-    user.iat > now ||
+    user.iat > now + 30 ||
     !Number.isFinite(user.auth_time) ||
-    user.auth_time > now
+    user.auth_time > now + 30
   )
     return [401, {}];
   if (

@@ -71,3 +71,22 @@ test("requires verified Google identity for the correct account and project", as
   const other = await generateKeyPair("RS256");
   assert.equal((await cloud(await token(), fixture, other.publicKey))[0], 401);
 });
+test("accepts minor clock skew on freshly issued tokens", async () => {
+  const ahead = Math.floor(Date.now() / 1000) + 10;
+  const jwt = await new SignJWT({
+    email_verified: true,
+    sub: "fixture",
+    firebase: { sign_in_provider: "google.com" },
+    auth_time: ahead,
+    iat: ahead,
+    exp: ahead + 60,
+    aud: "nuked-app",
+    iss: "https://securetoken.google.com/nuked-app",
+  })
+    .setProtectedHeader({ alg: "RS256" })
+    .sign(privateKey);
+  const [status] = await cloud(jwt, fixture, publicKey, async () =>
+    Response.json({ items: [] }),
+  );
+  assert.equal(status, 200);
+});

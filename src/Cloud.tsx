@@ -76,17 +76,20 @@ export function Cloud({ children }: { children: ReactNode }) {
       });
     }
     const entry = await res.json();
-    if (
-      data.save &&
-      entry.result.some((r: { status: string }) => r.status !== "unavailable")
-    ) {
-      try {
-        await runTransaction(db, async (tx) => {
-          const old = (await tx.get(ref)).data()?.history ?? [];
-          tx.set(ref, { history: [entry, ...old].slice(0, 10) });
-        });
-      } catch {
-        entry.saveFailed = true;
+    if (data.save) {
+      if (
+        entry.result.some((r: { status: string }) => r.status !== "unavailable")
+      ) {
+        try {
+          await runTransaction(db, async (tx) => {
+            const old = (await tx.get(ref)).data()?.history ?? [];
+            tx.set(ref, { history: [entry, ...old].slice(0, 10) });
+          });
+        } catch {
+          entry.saveFailed = true;
+        }
+      } else {
+        entry.saveSkipped = true;
       }
     }
     return entry;

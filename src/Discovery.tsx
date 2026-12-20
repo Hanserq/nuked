@@ -37,6 +37,10 @@ export function Discovery({
   }, [account]);
   async function run(form: FormData) {
     const term = String(form.get("term")).trim().replace(/^@/, "");
+    if (term.length < 2) {
+      warn("Enter at least 2 characters after removing @.");
+      return;
+    }
     const sites = form.getAll("sites");
     if (!sites.length) {
       warn("Choose at least one platform.");
@@ -60,6 +64,8 @@ export function Discovery({
       show(result);
       if ("saveFailed" in result && result.saveFailed)
         warn("Results loaded, but Firebase could not save this search.");
+      else if ("saveSkipped" in result && result.saveSkipped)
+        warn("Sites were unavailable, so this search was not saved.");
       else if (save)
         await load().catch(() => warn("Could not refresh your history."));
     } catch (e) {
@@ -190,9 +196,9 @@ export function Discovery({
       {history.length > 0 && (
         <details>
           <summary>Saved searches ({history.length})</summary>
-          {history.map((h) => (
+          {history.map((h, i) => (
             <button
-              key={h.stamp}
+              key={h.stamp + "-" + i}
               disabled={busy}
               onClick={() => {
                 show(h);
@@ -252,7 +258,7 @@ export function Discovery({
               ) : (
                 <details
                   key={entry.stamp + site}
-                  open={entry.result[0].site === site}
+                  open={entry.result[0]?.site === site}
                 >
                   <summary>
                     {site} ·{" "}
@@ -262,6 +268,9 @@ export function Discovery({
                         " matches" +
                         (status === "partial" ? " · partial results" : "")}
                   </summary>
+                  {status !== "unavailable" && profiles.length === 0 && (
+                    <p>No public profiles matched this search.</p>
+                  )}
                   {(year || kind) && (
                     <p>
                       Filtered by {year}{" "}
